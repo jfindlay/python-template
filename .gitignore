@@ -1,0 +1,9 @@
+*.pyc
+.coverage
+.coverage.*
+.tox/
+.venv/
+__pycache__/
+build/
+dist/
+venv/
