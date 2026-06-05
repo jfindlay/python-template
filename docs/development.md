@@ -23,7 +23,10 @@ cd python-template
 uv sync
 ```
 
-`uv sync` creates `.venv/` and installs all dependencies including dev extras.
+`uv sync` creates `.venv/` and installs the runtime dependencies, the project itself, and the `dev`
+dependency group (pytest, pytest-mock, pytest-cov, pyfakefs, mypy, ruff).  The test and lint tools
+are available in the project venv after `uv sync`; tox provisions its own envs from the same
+`[dependency-groups]` table.
 
 ## Formatting the codebase
 

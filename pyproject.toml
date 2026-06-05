@@ -25,6 +25,9 @@ python-template = "python_template.__main__:main"
 "Homepage" = "https://github.com/jfindlay/python-template/"
 "Bug Tracker" = "https://github.com/jfindlay/python-template/issues/"
 
+[dependency-groups]
+dev = ["pytest", "pytest-mock", "pytest-cov", "pyfakefs", "mypy", "ruff"]
+
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
@@ -100,22 +103,22 @@ package = "wheel"
 wheel_build_env = ".pkg"
 
 [tool.tox.env.test]
-deps = ["pytest", "pytest-mock", "pytest-cov", "pyfakefs"]
+dependency_groups = ["dev"]
 commands = [["pytest", "tests/"]]
 
 [tool.tox.env.check_type]
-deps = ["mypy", "pytest", "pytest-mock", "pyfakefs", "pydantic", "rich", "structlog"]
+dependency_groups = ["dev"]
 commands = [["mypy", "src/", "tests/"]]
 
 [tool.tox.env.check_lint]
-deps = ["ruff"]
+dependency_groups = ["dev"]
 commands = [
     ["ruff", "check", "src/", "tests/"],
     ["ruff", "format", "--check", "src/", "tests/"],
 ]
 
 [tool.tox.env.fix_format]
-deps = ["ruff"]
+dependency_groups = ["dev"]
 commands = [
     ["ruff", "check", "--fix", "src/", "tests/"],
     ["ruff", "format", "src/", "tests/"],
