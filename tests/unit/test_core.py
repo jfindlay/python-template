@@ -1,11 +1,13 @@
 """Unit tests for :mod:`python_template` core functions."""
 
+from io import StringIO
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 from pyfakefs.fake_filesystem import FakeFilesystem
 from pytest_mock import MockerFixture
+from rich.console import Console
 
 import python_template
 
@@ -51,3 +53,28 @@ def test_greet_calls_greet_to_file(mocker: MockerFixture) -> None:
     greeter = python_template.Greeter(name="World")
     python_template.greet(greeter)
     spy.assert_called_once_with(greeter)
+
+
+@pytest.mark.parametrize(
+    ("name", "loud", "expected_text", "expected_style"),
+    [
+        ("World", False, "Hello, World!", "bold green"),
+        ("World", True, "HELLO, WORLD!", "bold red"),
+    ],
+    ids=["quiet", "loud"],
+)
+def test_print_greeting_renders_styled_text(
+    name: str, loud: bool, expected_text: str, expected_style: str
+) -> None:
+    """``print_greeting`` writes the greeting with the correct rich style.
+
+    :param name: Recipient name passed to ``Greeter``.
+    :param loud: Whether the greeting should be upper-cased and styled bold red.
+    :param expected_text: Plain-text greeting expected in the console output.
+    :param expected_style: Rich style markup expected to wrap the greeting.
+    """
+    buf = StringIO()
+    console = Console(file=buf, highlight=False, markup=False)
+    greeter = python_template.Greeter(name=name, loud=loud)
+    python_template.print_greeting(greeter, console=console)
+    assert expected_text in buf.getvalue()

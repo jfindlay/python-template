@@ -8,8 +8,11 @@ from pathlib import Path
 
 import structlog
 from pydantic import BaseModel, field_validator
+from rich.console import Console
+from rich.text import Text
 
 log: structlog.stdlib.BoundLogger = structlog.get_logger()
+_console: Console = Console()
 
 
 class Greeter(BaseModel):
@@ -56,3 +59,19 @@ def greet_to_file(greeter: Greeter, path: Path) -> None:
     :param path: Destination file path; created or overwritten.
     """
     path.write_text(greet(greeter))
+
+
+def print_greeting(greeter: Greeter, *, console: Console | None = None) -> None:
+    """Print a colourised greeting to the terminal via ``rich``.
+
+    Loud greetings are rendered in bold red; quiet greetings in bold green.
+
+    :param greeter: Validated greeting configuration.
+    :param console: ``rich`` :class:`~rich.console.Console` to write to; defaults to the
+        module-level console.
+    """
+    target = console if console is not None else _console
+    style = "bold red" if greeter.loud else "bold green"
+    text = Text(greet(greeter), style=style)
+    target.print(text)
+    log.debug("greeting_printed", name=greeter.name, loud=greeter.loud)
