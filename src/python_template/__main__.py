@@ -8,6 +8,7 @@ import logging
 import sys
 
 import structlog
+from rich.console import Console
 
 import python_template
 
@@ -67,9 +68,11 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> None:
-    """Parse CLI arguments and print a greeting.
+def main(*, console: Console | None = None) -> None:
+    """Parse CLI arguments and print a colourised greeting.
 
+    :param console: ``rich`` :class:`~rich.console.Console` to write to; defaults to the
+        module-level console inside :func:`python_template.print_greeting`.  Exposed for testing.
     :raises SystemExit: On argument parse failure (delegated to argparse).
     """
     parser = _build_parser()
@@ -78,7 +81,7 @@ def main() -> None:
     _configure_logging(verbose=args.verbose)
 
     greeter = python_template.Greeter(name=args.name, loud=args.loud)
-    print(python_template.greet(greeter))
+    python_template.print_greeting(greeter, console=console)
 
 
 if __name__ == "__main__":  # pragma: no cover

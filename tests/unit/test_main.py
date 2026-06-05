@@ -1,9 +1,11 @@
 """Unit tests for :mod:`python_template.__main__`."""
 
 import logging
+from io import StringIO
 
 import pytest
 from pytest_mock import MockerFixture
+from rich.console import Console
 
 import python_template.__main__ as main_mod
 
@@ -37,21 +39,19 @@ def test_configure_logging_level(mocker: MockerFixture, verbose: bool, expected_
     mock_basic.assert_called_once_with(stream=mocker.ANY, level=expected_level)
 
 
-def test_main_prints_greeting(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    """``main`` prints a greeting for the given name."""
+def test_main_prints_greeting(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``main`` prints a colourised greeting for the given name."""
+    buf = StringIO()
+    console = Console(file=buf, highlight=False, markup=False)
     monkeypatch.setattr("sys.argv", ["python-template", "World"])
-    main_mod.main()
-    assert "Hello, World!" in capsys.readouterr().out
+    main_mod.main(console=console)
+    assert "Hello, World!" in buf.getvalue()
 
 
-def test_main_loud(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_main_loud(monkeypatch: pytest.MonkeyPatch) -> None:
     """``main`` upper-cases the greeting when ``--loud`` is given."""
+    buf = StringIO()
+    console = Console(file=buf, highlight=False, markup=False)
     monkeypatch.setattr("sys.argv", ["python-template", "World", "--loud"])
-    main_mod.main()
-    assert "HELLO, WORLD!" in capsys.readouterr().out
+    main_mod.main(console=console)
+    assert "HELLO, WORLD!" in buf.getvalue()
