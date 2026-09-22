@@ -11,6 +11,7 @@ import structlog
 from rich.console import Console
 
 import python_template
+from python_template.config import Config, load_config
 
 
 def _configure_logging(*, verbose: bool) -> None:
@@ -54,28 +55,32 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("name", help="Name of the person to greet.")
     parser.add_argument(
         "--loud",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
         default=False,
-        help="Upper-case the greeting.",
+        help="Whether to upper-case the greeting.",
     )
     parser.add_argument(
         "-v",
         "--verbose",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
         default=False,
-        help="Enable debug logging.",
+        help="Whether to enable debug logging.",
     )
     return parser
 
 
-def main(*, console: Console | None = None) -> None:
+def main(*, console: Console | None = None, config: Config | None = None) -> None:
     """Parse CLI arguments and print a colourised greeting.
 
     :param console: ``rich`` :class:`~rich.console.Console` to write to; defaults to the
         module-level console inside :func:`python_template.print_greeting`.  Exposed for testing.
+    :param config: Parsed :class:`~python_template.config.Config`; defaults to
+        :func:`~python_template.config.load_config`.  Exposed for testing.
     :raises SystemExit: On argument parse failure (delegated to argparse).
     """
+    resolved_config = config if config is not None else load_config()
     parser = _build_parser()
+    parser.set_defaults(loud=resolved_config.loud, verbose=resolved_config.verbose)
     args = parser.parse_args()
 
     _configure_logging(verbose=args.verbose)

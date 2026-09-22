@@ -73,6 +73,9 @@ git tag -a v1.0.0 -m "v1.0.0"
   Validators live on the model; business logic does not.
 - **Logging**: structlog throughout.  Configured once in `__main__._configure_logging`; never
   reconfigured elsewhere.
+- **Config file**: `tomllib` only (never `tomli`).  Logging and CLI defaults follow the standard
+  three-tier hierarchy, least to most priority: source code (`Config` field defaults) < config
+  file (`$XDG_CONFIG_HOME/python-template.toml`) < command line.
 
 ## Testing conventions
 
@@ -89,13 +92,17 @@ git tag -a v1.0.0 -m "v1.0.0"
 src/python_template/
     __init__.py     Greeter model, greet(), greet_to_file()
     __main__.py     CLI entry point: argument parsing and logging setup
+    config.py       Config model and XDG config file loader
 
 tests/
     conftest.py              shared fixtures
     unit/test_core.py        unit tests for core functions; mocker + fs fixture demos
     unit/test_main.py        unit tests for __main__; mocker + monkeypatch
-    integration/test_main.py CLI subprocess tests
+    unit/test_config.py      unit tests for config.py; fs fixture + monkeypatch
+    integration/test_main.py CLI subprocess tests, including config file precedence
 
 docs/
     development.md  this file
+
+python-template.toml.example    documented example of the config file format
 ```

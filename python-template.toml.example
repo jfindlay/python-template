@@ -1,0 +1,11 @@
+# Example configuration for python-template.
+#
+# Copy to $XDG_CONFIG_HOME/python-template.toml (or $HOME/.config/python-template.toml if
+# XDG_CONFIG_HOME is unset).  All keys are optional; omitted keys fall back to the source-code
+# default.  Command-line flags always override the config file.
+
+# Whether to upper-case the greeting.
+loud = false
+
+# Whether to enable debug logging.
+verbose = false

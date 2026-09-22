@@ -8,6 +8,7 @@ from pytest_mock import MockerFixture
 from rich.console import Console
 
 import python_template.__main__ as main_mod
+from python_template.config import Config
 
 
 def test_build_parser_defaults() -> None:
@@ -25,6 +26,14 @@ def test_build_parser_flags() -> None:
     args = parser.parse_args(["Bob", "--loud", "--verbose"])
     assert args.loud is True
     assert args.verbose is True
+
+
+def test_build_parser_negative_flags() -> None:
+    """``_build_parser`` accepts ``--no-loud`` and ``--no-verbose`` to force-disable a flag."""
+    parser = main_mod._build_parser()
+    args = parser.parse_args(["Bob", "--no-loud", "--no-verbose"])
+    assert args.loud is False
+    assert args.verbose is False
 
 
 @pytest.mark.parametrize(
@@ -55,3 +64,21 @@ def test_main_loud(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("sys.argv", ["python-template", "World", "--loud"])
     main_mod.main(console=console)
     assert "HELLO, WORLD!" in buf.getvalue()
+
+
+def test_main_uses_config_file_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``main`` upper-cases the greeting when the config file sets ``loud = true``."""
+    buf = StringIO()
+    console = Console(file=buf, highlight=False, markup=False)
+    monkeypatch.setattr("sys.argv", ["python-template", "World"])
+    main_mod.main(console=console, config=Config(loud=True))
+    assert "HELLO, WORLD!" in buf.getvalue()
+
+
+def test_main_cli_overrides_config_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``--no-loud`` on the command line overrides a config file default of ``loud = true``."""
+    buf = StringIO()
+    console = Console(file=buf, highlight=False, markup=False)
+    monkeypatch.setattr("sys.argv", ["python-template", "World", "--no-loud"])
+    main_mod.main(console=console, config=Config(loud=True))
+    assert "Hello, World!" in buf.getvalue()

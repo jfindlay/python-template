@@ -32,6 +32,15 @@ $ python-template --loud Bob
 HELLO, BOB!
 ```
 
+## Configuration
+
+`python-template` reads an optional TOML config file from `$XDG_CONFIG_HOME/python-template.toml`,
+falling back to `$HOME/.config/python-template.toml` when `XDG_CONFIG_HOME` is unset. See
+[python-template.toml.example](python-template.toml.example) for the available keys.
+
+Defaults are resolved source code < config file < command line: a value set in the config file
+overrides the built-in default, and an explicit CLI flag  always overrides the config file.
+
 ## Development
 
 See [docs/development.md](docs/development.md).
